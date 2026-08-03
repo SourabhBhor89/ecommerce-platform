@@ -1,0 +1,189 @@
+@if (loading()) {
+  <div class="container pd-skeleton">
+    <app-skeleton variant="product-detail" />
+  </div>
+} @else if (error()) {
+  <div class="container">
+    <app-empty-state
+      icon="error_outline"
+      [title]="error()!"
+      message="The product you're looking for may have been removed."
+      actionLabel="Browse Products"
+      actionRoute="/products"
+    />
+  </div>
+} @else if (product()) {
+  <!-- ── Breadcrumb ────────────────────────────────────────────────── -->
+  <nav class="breadcrumb container" aria-label="Breadcrumb">
+    <a routerLink="/home" class="breadcrumb__link">Home</a>
+    <mat-icon class="breadcrumb__sep">chevron_right</mat-icon>
+    <a routerLink="/products" class="breadcrumb__link">Products</a>
+    <mat-icon class="breadcrumb__sep">chevron_right</mat-icon>
+    <a
+      [routerLink]="['/products']"
+      [queryParams]="{ categoryId: product()!.categoryId }"
+      class="breadcrumb__link"
+    >
+      {{ product()!.categoryName }}
+    </a>
+    <mat-icon class="breadcrumb__sep">chevron_right</mat-icon>
+    <span class="breadcrumb__current">{{ product()!.name }}</span>
+  </nav>
+
+  <!-- ── Main Product Section ─────────────────────────────────────── -->
+  <section class="product-detail container">
+    <!-- Image -->
+    <div class="product-detail__image-col">
+      <div class="product-detail__image-wrapper">
+        @if (!product()!.active) {
+          <div class="product-detail__unavailable-badge">Unavailable</div>
+        }
+        <img
+          class="product-detail__image"
+          [src]="product()!.imageUrl || 'assets/placeholder-product.png'"
+          [alt]="product()!.name"
+          (error)="onImageError($event)"
+        />
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="product-detail__info">
+      <!-- Category -->
+      <span class="product-detail__category">{{ product()!.categoryName }}</span>
+
+      <!-- Name -->
+      <h1 class="product-detail__name">{{ product()!.name }}</h1>
+
+      <!-- Rating -->
+      <div class="product-detail__rating">
+        <app-rating [value]="4.2" [count]="84" />
+      </div>
+
+      <!-- Price -->
+      <div class="product-detail__price-row">
+        <span class="product-detail__price">{{ formatPrice(product()!.price) }}</span>
+      </div>
+
+      <!-- Stock Status -->
+      <div class="product-detail__stock">
+        @if (stock()) {
+          @if (inStock()) {
+            <span class="stock-badge stock-badge--in">
+              <mat-icon>check_circle</mat-icon>
+              In Stock ({{ stockQuantity() }} available)
+            </span>
+          } @else {
+            <span class="stock-badge stock-badge--out">
+              <mat-icon>cancel</mat-icon>
+              Out of Stock
+            </span>
+          }
+        } @else if (product()!.active) {
+          <span class="stock-badge stock-badge--in">
+            <mat-icon>check_circle</mat-icon>
+            Available
+          </span>
+        }
+      </div>
+
+      <mat-divider />
+
+      <!-- Description -->
+      <div class="product-detail__desc">
+        <h3 class="product-detail__desc-title">Description</h3>
+        <p class="product-detail__desc-text">{{ product()!.description }}</p>
+      </div>
+
+      <!-- SKU -->
+      <p class="product-detail__sku">SKU: <strong>{{ product()!.sku }}</strong></p>
+
+      <mat-divider />
+
+      <!-- Quantity Selector + Actions -->
+      @if (product()!.active) {
+        <div class="product-detail__actions">
+          <div class="qty-selector">
+            <button
+              mat-icon-button
+              class="qty-selector__btn"
+              (click)="decrementQty()"
+              [disabled]="quantity() <= 1"
+              aria-label="Decrease quantity"
+            >
+              <mat-icon>remove</mat-icon>
+            </button>
+            <span class="qty-selector__value">{{ quantity() }}</span>
+            <button
+              mat-icon-button
+              class="qty-selector__btn"
+              (click)="incrementQty()"
+              [disabled]="!inStock() || quantity() >= (stockQuantity() ?? 99)"
+              aria-label="Increase quantity"
+            >
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <button
+            mat-raised-button
+            color="primary"
+            class="product-detail__add-btn"
+            [disabled]="!inStock() || addingToCart()"
+            (click)="addToCart()"
+          >
+            @if (addingToCart()) {
+              <ng-container>
+                <mat-icon class="spin">sync</mat-icon>
+                Adding...
+              </ng-container>
+            } @else {
+              <ng-container>
+                <mat-icon>add_shopping_cart</mat-icon>
+                Add to Cart
+              </ng-container>
+            }
+          </button>
+
+          <button
+            mat-icon-button
+            class="product-detail__wishlist-btn"
+            [class.wishlist-active]="wishlistAdded()"
+            (click)="toggleWishlist()"
+            [attr.aria-label]="wishlistAdded() ? 'Remove from wishlist' : 'Add to wishlist'"
+          >
+            <mat-icon>{{ wishlistAdded() ? 'favorite' : 'favorite_border' }}</mat-icon>
+          </button>
+        </div>
+      }
+
+      <!-- Features -->
+      <div class="product-detail__features">
+        <div class="pd-feature">
+          <mat-icon>local_shipping</mat-icon>
+          <span>Free shipping on orders over ₹500</span>
+        </div>
+        <div class="pd-feature">
+          <mat-icon>replay</mat-icon>
+          <span>30-day hassle-free returns</span>
+        </div>
+        <div class="pd-feature">
+          <mat-icon>verified_user</mat-icon>
+          <span>Secure &amp; encrypted checkout</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Related Products ────────────────────────────────────────── -->
+  @if (relatedProducts().length > 0) {
+    <section class="container related">
+      <h2 class="related__title">Related Products</h2>
+      <div class="related__grid">
+        @for (rp of relatedProducts(); track rp.id) {
+          <app-product-card [product]="rp" />
+        }
+      </div>
+    </section>
+  }
+}

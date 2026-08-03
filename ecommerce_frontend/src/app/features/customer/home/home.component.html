@@ -1,0 +1,191 @@
+<!-- ── Hero Section ──────────────────────────────────────────────────────── -->
+<section class="hero-editorial">
+  <div class="container hero-editorial__inner">
+    <div class="hero-editorial__content">
+      <div class="hero-editorial__badge">
+        <mat-icon>auto_awesome</mat-icon>
+        <span>Curated Summer Edition 2026</span>
+      </div>
+
+      <h1 class="hero-editorial__title">
+        Elevate Your Daily <br />
+        <span class="text-gradient">Commerce Experience</span>
+      </h1>
+
+      <p class="hero-editorial__subtitle">
+        Explore handpicked collections across technology, fashion, and lifestyle. Authentic quality delivered straight to your doorstep.
+      </p>
+
+      <div class="hero-editorial__actions">
+        <a mat-raised-button color="primary" routerLink="/products" class="btn-pill btn-primary-pill">
+          Explore Catalog
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
+        <a mat-stroked-button routerLink="/categories" class="btn-pill btn-outline-pill">
+          Browse Departments
+        </a>
+      </div>
+
+      <div class="hero-editorial__metrics">
+        <div class="metric-item">
+          <span class="metric-num">100%</span>
+          <span class="metric-label">Verified Quality</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-item">
+          <span class="metric-num">24h</span>
+          <span class="metric-label">Express Shipping</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-item">
+          <span class="metric-num">4.9★</span>
+          <span class="metric-label">Customer Rating</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-editorial__visual">
+      <div class="visual-card-primary">
+        <div class="visual-badge">Featured Pick</div>
+        <div class="visual-img-placeholder">
+          <mat-icon class="visual-main-icon">devices</mat-icon>
+        </div>
+        <div class="visual-info">
+          <h3>Next-Gen Smart Devices</h3>
+          <p>Seamlessly integrated into your digital workflow.</p>
+          <a routerLink="/products" class="visual-link">Shop Collection →</a>
+        </div>
+      </div>
+
+      <div class="floating-tag floating-tag--1">
+        <mat-icon>verified</mat-icon>
+        <span>Official Warranty</span>
+      </div>
+      <div class="floating-tag floating-tag--2">
+        <mat-icon>local_shipping</mat-icon>
+        <span>Free Express Delivery</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Trust & Value Pillars ──────────────────────────────────────────────── -->
+<section class="value-pillars container">
+  <div class="pillars-grid">
+    @for (feat of features; track feat.icon) {
+      <div class="pillar-card">
+        <div class="pillar-card__icon-box">
+          <mat-icon>{{ feat.icon }}</mat-icon>
+        </div>
+        <div class="pillar-card__content">
+          <h3 class="pillar-card__title">{{ feat.title }}</h3>
+          <p class="pillar-card__desc">{{ feat.desc }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ── Category Discovery Section ─────────────────────────────────────────── -->
+<section class="section container">
+  <div class="section-header-modern">
+    <div>
+      <span class="section-tag">Departments</span>
+      <h2 class="section-heading">Explore Categories</h2>
+    </div>
+    <a mat-button color="primary" routerLink="/categories" class="see-all-link">
+      All Categories <mat-icon>arrow_forward</mat-icon>
+    </a>
+  </div>
+
+  @if (loadingCategories()) {
+    <div class="categories-grid-modern">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <app-skeleton variant="rect" height="140px" borderRadius="16px" />
+      }
+    </div>
+  } @else if (categories().length === 0) {
+    <app-empty-state
+      icon="category"
+      title="No categories available"
+      message="Departments will appear here once added."
+    />
+  } @else {
+    <div class="categories-grid-modern">
+      @for (cat of categories(); track cat.id; let idx = $index) {
+        <a
+          class="cat-tile"
+          [routerLink]="['/products']"
+          [queryParams]="{ categoryId: cat.id }"
+        >
+          <div class="cat-tile__icon-box">
+            <mat-icon>category</mat-icon>
+          </div>
+          <div class="cat-tile__text">
+            <h3 class="cat-tile__name">{{ cat.name }}</h3>
+            <span class="cat-tile__cta">Shop Department →</span>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</section>
+
+<!-- ── Latest Products Showcase ───────────────────────────────────────────── -->
+<section class="section container">
+  <div class="section-header-modern">
+    <div>
+      <span class="section-tag">Fresh Arrivals</span>
+      <h2 class="section-heading">Featured Products</h2>
+    </div>
+    <a mat-button color="primary" routerLink="/products" class="see-all-link">
+      Browse All <mat-icon>arrow_forward</mat-icon>
+    </a>
+  </div>
+
+  @if (loadingProducts()) {
+    <app-skeleton variant="product-grid" [count]="8" />
+  } @else if (error()) {
+    <app-empty-state
+      icon="error_outline"
+      title="Failed to load products"
+      [message]="error()!"
+      actionLabel="Try Again"
+    />
+  } @else if (displayedProducts().length === 0) {
+    <app-empty-state
+      icon="inventory_2"
+      title="No products yet"
+      message="Products will appear here soon."
+      actionLabel="Browse Catalog"
+      actionRoute="/products"
+    />
+  } @else {
+    <div class="products-grid-modern">
+      @for (product of displayedProducts(); track product.id) {
+        <app-product-card
+          [product]="product"
+          [inStock]="stockMap().get(product.id)?.inStock ?? product.active"
+          [stockQuantity]="stockMap().get(product.id)?.quantity"
+        />
+      }
+    </div>
+  }
+</section>
+
+<!-- ── Call to Action Banner ──────────────────────────────────────────────── -->
+<section class="cta-banner container">
+  <div class="cta-banner__card">
+    <div class="cta-banner__content">
+      <span class="cta-badge">ShopZone Experience</span>
+      <h2 class="cta-title">Upgrade Your Lifestyle Today</h2>
+      <p class="cta-desc">
+        Explore our full catalog with advanced category filters and fast checkout.
+      </p>
+      <a mat-raised-button routerLink="/products" class="cta-btn">
+        <mat-icon>shopping_bag</mat-icon>
+        Explore Full Catalog
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,101 @@
+<section class="auth-card">
+
+  <!-- Header ──────────────────────────────────────────────────────────── -->
+  <div class="auth-card__header">
+    <h1 class="auth-card__title">Welcome back</h1>
+    <p class="auth-card__subtitle">Sign in to your account to continue</p>
+  </div>
+
+  <!-- Form ────────────────────────────────────────────────────────────── -->
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="auth-card__form"
+    novalidate
+    autocomplete="on"
+  >
+
+    <!-- Email ─────────────────────────────────────────────────────────── -->
+    <mat-form-field appearance="outline" class="auth-field">
+      <mat-label>Email address</mat-label>
+      <mat-icon matPrefix>email</mat-icon>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        aria-required="true"
+      />
+      @if (getError('email', 'Email')) {
+        <mat-error>{{ getError('email', 'Email') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Password ──────────────────────────────────────────────────────── -->
+    <mat-form-field appearance="outline" class="auth-field">
+      <mat-label>Password</mat-label>
+      <mat-icon matPrefix>lock</mat-icon>
+      <input
+        matInput
+        [type]="passwordVisible() ? 'text' : 'password'"
+        formControlName="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        aria-required="true"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="togglePassword()"
+        [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+      >
+        <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (getError('password', 'Password')) {
+        <mat-error>{{ getError('password', 'Password') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Remember Me + Forgot Password ─────────────────────────────────── -->
+    <div class="auth-card__row">
+      <mat-checkbox formControlName="rememberMe" color="primary">
+        Remember me
+      </mat-checkbox>
+      <a routerLink="/auth/forgot-password" class="auth-card__link auth-card__link--small">
+        Forgot password?
+      </a>
+    </div>
+
+    <!-- Submit Button ──────────────────────────────────────────────────── -->
+    <button
+      mat-raised-button
+      color="primary"
+      type="submit"
+      class="auth-card__submit"
+      [disabled]="submitting()"
+      aria-live="polite"
+    >
+      @if (submitting()) {
+        <mat-spinner [diameter]="20" class="btn-spinner"></mat-spinner>
+        <span>Signing in…</span>
+      } @else {
+        <mat-icon>login</mat-icon>
+        <span>Sign In</span>
+      }
+    </button>
+
+  </form>
+
+  <!-- Divider + Register Link ─────────────────────────────────────────── -->
+  <mat-divider class="auth-card__divider"></mat-divider>
+
+  <p class="auth-card__footer">
+    Don't have an account?
+    <a routerLink="/auth/register" class="auth-card__link">
+      Create one — it's free
+    </a>
+  </p>
+
+</section>

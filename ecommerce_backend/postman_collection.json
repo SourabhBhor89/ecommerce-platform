@@ -1,0 +1,797 @@
+{
+  "info": {
+    "_postman_id": "ecommerce-backend-collection",
+    "name": "E-Commerce Backend API",
+    "description": "Complete API collection for the E-Commerce microservices backend.\n\n**Services & Ports:**\n- API Gateway: 8080 (all requests route through here)\n- Auth Service: 8081\n- User Service: 8082\n- Product Service: 8083\n- Inventory Service: 8084\n- Order Service: 8085\n- Notification Service: 8086\n\n**Usage:** After login, the `accessToken` is auto-saved to the `accessToken` collection variable and used as the Bearer token for all protected endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "description": "API Gateway base URL"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "JWT access token — auto-set after login"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "description": "JWT refresh token — auto-set after login"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+
+    {
+      "name": "Auth Service",
+      "description": "Authentication APIs — register, login, refresh and logout. Port: 8081 (via Gateway: 8080)",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  console.log('Tokens saved from Register');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"+1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            },
+            "description": "Creates a new CUSTOMER account and returns JWT tokens."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  console.log('Tokens saved from Login');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Authenticates user credentials and returns JWT access + refresh tokens."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  console.log('Tokens refreshed');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            },
+            "description": "Issues a new access token using the refresh token."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            },
+            "description": "Revokes the user's refresh tokens. Requires authentication."
+          },
+          "response": []
+        }
+      ]
+    },
+
+    {
+      "name": "User Service",
+      "description": "User profile management APIs. Port: 8082 (via Gateway: 8080)",
+      "item": [
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "1"]
+            },
+            "description": "Retrieve a user profile by their numeric ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by Email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/email/john.doe@example.com",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "email", "john.doe@example.com"]
+            },
+            "description": "Retrieve a user profile by their email address."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?page=0&size=10&sortBy=createdAt&direction=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" },
+                { "key": "sortBy", "value": "createdAt" },
+                { "key": "direction", "value": "desc" }
+              ]
+            },
+            "description": "Paginated list of all users. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/search?keyword=john&page=0&size=10&sortBy=createdAt&direction=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "search"],
+              "query": [
+                { "key": "keyword", "value": "john", "description": "Search by name or email (optional)" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" },
+                { "key": "sortBy", "value": "createdAt" },
+                { "key": "direction", "value": "desc" }
+              ]
+            },
+            "description": "Search users by keyword (name or email)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"+1234567890\",\n  \"address\": \"123 Main St\",\n  \"city\": \"New York\",\n  \"state\": \"NY\",\n  \"zipCode\": \"10001\",\n  \"country\": \"USA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "1"]
+            },
+            "description": "Update a user's profile information by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "1"]
+            },
+            "description": "Deactivate a user account by ID. Requires ADMIN role."
+          },
+          "response": []
+        }
+      ]
+    },
+
+    {
+      "name": "Product Service",
+      "description": "Product and category management APIs. Port: 8083 (via Gateway: 8080)",
+      "item": [
+        {
+          "name": "Categories",
+          "item": [
+            {
+              "name": "Create Category (Admin)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Electronics\",\n  \"description\": \"Electronic devices and accessories\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "categories"]
+                },
+                "description": "Create a new product category. Requires ADMIN role."
+              },
+              "response": []
+            },
+            {
+              "name": "Get All Categories",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "categories"]
+                },
+                "description": "Retrieve the full list of product categories."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Category by ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/categories/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "categories", "1"]
+                },
+                "description": "Retrieve a single category by its numeric ID."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Category (Admin)",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Electronics & Gadgets\",\n  \"description\": \"Updated description for electronic devices\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/categories/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "categories", "1"]
+                },
+                "description": "Update a category by ID. Requires ADMIN role."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Category (Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/categories/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "categories", "1"]
+                },
+                "description": "Delete a category by ID. Requires ADMIN role."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "Create Product (Admin)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"iPhone 15 Pro\",\n  \"description\": \"Latest Apple iPhone with titanium design\",\n  \"price\": 999.99,\n  \"imageUrl\": \"https://example.com/images/iphone15pro.jpg\",\n  \"sku\": \"APPLE-IP15PRO-128\",\n  \"categoryId\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/products",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "products"]
+                },
+                "description": "Create a new product. Requires ADMIN role."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Product by ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/products/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "products", "1"]
+                },
+                "description": "Retrieve a product by its numeric ID."
+              },
+              "response": []
+            },
+            {
+              "name": "Get All Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/products?page=0&size=10&sortBy=createdAt&direction=desc",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "products"],
+                  "query": [
+                    { "key": "page", "value": "0" },
+                    { "key": "size", "value": "10" },
+                    { "key": "sortBy", "value": "createdAt" },
+                    { "key": "direction", "value": "desc" }
+                  ]
+                },
+                "description": "Paginated list of all active products."
+              },
+              "response": []
+            },
+            {
+              "name": "Search Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/products/search?keyword=iphone&categoryId=1&minPrice=100&maxPrice=2000&page=0&size=10&sortBy=price&direction=asc",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "products", "search"],
+                  "query": [
+                    { "key": "keyword", "value": "iphone", "description": "Search keyword (optional)" },
+                    { "key": "categoryId", "value": "1", "description": "Filter by category ID (optional)" },
+                    { "key": "minPrice", "value": "100", "description": "Minimum price filter (optional)" },
+                    { "key": "maxPrice", "value": "2000", "description": "Maximum price filter (optional)" },
+                    { "key": "page", "value": "0" },
+                    { "key": "size", "value": "10" },
+                    { "key": "sortBy", "value": "price" },
+                    { "key": "direction", "value": "asc" }
+                  ]
+                },
+                "description": "Search and filter products with keyword, category, and price range."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Products by Category",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/products/category/1?page=0&size=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "products", "category", "1"],
+                  "query": [
+                    { "key": "page", "value": "0" },
+                    { "key": "size", "value": "10" }
+                  ]
+                },
+                "description": "Paginated list of products belonging to a specific category."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Product (Admin)",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"iPhone 15 Pro Max\",\n  \"description\": \"Updated: Apple iPhone with titanium design, larger screen\",\n  \"price\": 1199.99,\n  \"imageUrl\": \"https://example.com/images/iphone15promax.jpg\",\n  \"sku\": \"APPLE-IP15PROMAX-256\",\n  \"categoryId\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/products/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "products", "1"]
+                },
+                "description": "Update a product by ID. Requires ADMIN role."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Product (Admin)",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/products/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "v1", "products", "1"]
+                },
+                "description": "Deactivate (soft-delete) a product by ID. Requires ADMIN role."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "Inventory Service",
+      "description": "Stock level management APIs. Port: 8084 (via Gateway: 8080)",
+      "item": [
+        {
+          "name": "Update Stock (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 100\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "inventory"]
+            },
+            "description": "Set the absolute stock level for a product. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Stock by Product ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "inventory", "1"]
+            },
+            "description": "Retrieve stock levels for a specific product."
+          },
+          "response": []
+        },
+        {
+          "name": "Check Stock for Multiple Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/check?productIds=1&productIds=2&productIds=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "inventory", "check"],
+              "query": [
+                { "key": "productIds", "value": "1" },
+                { "key": "productIds", "value": "2" },
+                { "key": "productIds", "value": "3" }
+              ]
+            },
+            "description": "Check stock availability for a list of product IDs."
+          },
+          "response": []
+        },
+        {
+          "name": "Reduce Stock (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/reduce/1?quantity=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "inventory", "reduce", "1"],
+              "query": [
+                { "key": "quantity", "value": "5", "description": "Number of units to deduct" }
+              ]
+            },
+            "description": "Reduce stock of a product by a given quantity. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "Increase Stock (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/increase/1?quantity=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "inventory", "increase", "1"],
+              "query": [
+                { "key": "quantity", "value": "20", "description": "Number of units to add" }
+              ]
+            },
+            "description": "Increase stock of a product (replenishment or order cancellation). Requires ADMIN role."
+          },
+          "response": []
+        }
+      ]
+    },
+
+    {
+      "name": "Order Service",
+      "description": "Order management APIs. Port: 8085 (via Gateway: 8080)",
+      "item": [
+        {
+          "name": "Place Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 3,\n      \"quantity\": 1\n    }\n  ],\n  \"shippingAddress\": \"123 Main Street\",\n  \"shippingCity\": \"New York\",\n  \"shippingState\": \"NY\",\n  \"shippingZipCode\": \"10001\",\n  \"shippingCountry\": \"USA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Place a new order. Inventory is checked and reserved automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders", "1"]
+            },
+            "description": "Retrieve full order details by order ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Orders by User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/user/1?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders", "user", "1"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "Retrieve paginated order history for a specific user."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/1/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders", "1", "cancel"]
+            },
+            "description": "Cancel an existing order by ID. Stock will be restored."
+          },
+          "response": []
+        }
+      ]
+    },
+
+    {
+      "name": "Notification Service",
+      "description": "Email notification APIs. Port: 8086 (via Gateway: 8080)",
+      "item": [
+        {
+          "name": "Send Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toEmail\": \"customer@example.com\",\n  \"subject\": \"Your order has been placed\",\n  \"body\": \"Dear Customer, your order #12345 has been successfully placed and is being processed.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/send-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "send-email"]
+            },
+            "description": "Send a custom transactional email notification."
+          },
+          "response": []
+        }
+      ]
+    },
+
+    {
+      "name": "Health Checks",
+      "description": "Spring Boot Actuator health endpoints for all services (direct access, not via gateway)",
+      "item": [
+        {
+          "name": "API Gateway Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/actuator/health",
+              "raw": "http://localhost:8080/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["actuator", "health"]
+            },
+            "description": "Health check for the API Gateway."
+          },
+          "response": []
+        },
+        {
+          "name": "Auth Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["actuator", "health"]
+            },
+            "description": "Health check for the Auth Service."
+          },
+          "response": []
+        },
+        {
+          "name": "User Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["actuator", "health"]
+            },
+            "description": "Health check for the User Service."
+          },
+          "response": []
+        },
+        {
+          "name": "Product Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["actuator", "health"]
+            },
+            "description": "Health check for the Product Service."
+          },
+          "response": []
+        },
+        {
+          "name": "Inventory Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8084/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8084",
+              "path": ["actuator", "health"]
+            },
+            "description": "Health check for the Inventory Service."
+          },
+          "response": []
+        },
+        {
+          "name": "Order Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8085/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8085",
+              "path": ["actuator", "health"]
+            },
+            "description": "Health check for the Order Service."
+          },
+          "response": []
+        },
+        {
+          "name": "Notification Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8086/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["actuator", "health"]
+            },
+            "description": "Health check for the Notification Service."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

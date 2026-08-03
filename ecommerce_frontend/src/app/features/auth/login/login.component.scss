@@ -1,0 +1,106 @@
+// Auth card is shared styling used by both Login and Register.
+// The .auth-card class is the wrapper rendered inside AuthLayout's form-container.
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+
+  // ── Header ──────────────────────────────────────────────────────────
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__title {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  &__subtitle {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+
+  // ── Form ────────────────────────────────────────────────────────────
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  // ── Remember Me row ─────────────────────────────────────────────────
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: calc(-1 * var(--spacing-xs));
+  }
+
+  // ── Links ────────────────────────────────────────────────────────────
+  &__link {
+    color: var(--primary);
+    font-weight: 500;
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      color: var(--primary-dark);
+    }
+
+    &--small {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+
+      &:hover {
+        color: var(--primary);
+      }
+    }
+  }
+
+  // ── Submit button ────────────────────────────────────────────────────
+  &__submit {
+    width: 100%;
+    height: 48px;
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-top: var(--spacing-xs);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+  }
+
+  // ── Divider ──────────────────────────────────────────────────────────
+  &__divider {
+    margin: 0 !important;
+  }
+
+  // ── Footer ───────────────────────────────────────────────────────────
+  &__footer {
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+}
+
+// ── Form field full width ─────────────────────────────────────────────────
+.auth-field {
+  width: 100%;
+}
+
+// ── Spinner inside button ─────────────────────────────────────────────────
+.btn-spinner {
+  display: inline-flex;
+
+  ::ng-deep circle {
+    stroke: white;
+  }
+}

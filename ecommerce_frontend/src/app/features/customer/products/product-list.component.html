@@ -1,0 +1,145 @@
+<div class="product-list">
+
+  <!-- ── Page Header Banner ────────────────────────────────────────── -->
+  <div class="product-list__header">
+    <div class="container">
+      <div class="product-list__header-content">
+        <div>
+          <h1 class="product-list__title">
+            @if (filterForm.get('keyword')?.value) {
+              Results for "{{ filterForm.get('keyword')?.value }}"
+            } @else {
+              All Products
+            }
+          </h1>
+          <p class="product-list__count">
+            @if (!loading()) {
+              {{ totalElements() | number }} products found
+            }
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container product-list__body">
+
+    <!-- ── Top Filter Bar (Flipkart Style - Above Products Grid) ──── -->
+    <div class="top-filter-bar">
+      <div class="top-filter-bar__inner">
+
+        <!-- Search Input -->
+        <div class="filter-item filter-item--search">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Search products</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput [formControl]="$any(filterForm.get('keyword'))" placeholder="Search..." />
+            @if (filterForm.get('keyword')?.value) {
+              <button matSuffix mat-icon-button (click)="filterForm.get('keyword')?.setValue('')" aria-label="Clear">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Category Dropdown -->
+        <div class="filter-item filter-item--category">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Category</mat-label>
+            <mat-select [formControl]="$any(filterForm.get('categoryId'))" placeholder="All Categories">
+              <mat-option [value]="null">All Categories</mat-option>
+              @for (cat of categories(); track cat.id) {
+                <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Price Range -->
+        <div class="filter-item filter-item--price">
+          <mat-form-field appearance="outline" class="filter-field filter-field--price">
+            <mat-label>Min Price</mat-label>
+            <span matPrefix>₹&nbsp;</span>
+            <input matInput type="number" [formControl]="$any(filterForm.get('minPrice'))" placeholder="0" min="0" />
+          </mat-form-field>
+          <span class="price-dash">—</span>
+          <mat-form-field appearance="outline" class="filter-field filter-field--price">
+            <mat-label>Max Price</mat-label>
+            <span matPrefix>₹&nbsp;</span>
+            <input matInput type="number" [formControl]="$any(filterForm.get('maxPrice'))" placeholder="Any" min="0" />
+          </mat-form-field>
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div class="filter-item filter-item--sort">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Sort By</mat-label>
+            <mat-select
+              [value]="filterForm.get('sortBy')?.value + '_' + filterForm.get('direction')?.value"
+              (selectionChange)="onSortChange($event.value)"
+            >
+              @for (opt of sortOptions; track $index) {
+                <mat-option [value]="opt.value + '_' + opt.dir">{{ opt.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Clear Filters -->
+        @if (hasActiveFilters()) {
+          <div class="filter-item filter-item--clear">
+            <button mat-button color="warn" (click)="clearFilters()" class="clear-filters-btn">
+              <mat-icon>restart_alt</mat-icon>
+              Clear All
+            </button>
+          </div>
+        }
+
+      </div>
+    </div>
+
+    <!-- ── Products Grid ─────────────────────────────────────────── -->
+    <main class="product-list__main">
+
+      @if (loading()) {
+        <app-skeleton variant="product-grid" [count]="12" />
+      } @else if (error()) {
+        <app-empty-state
+          icon="error_outline"
+          title="Something went wrong"
+          [message]="error()!"
+          actionLabel="Try Again"
+          (action)="loadProducts()"
+        />
+      } @else if (products().length === 0) {
+        <app-empty-state
+          icon="search_off"
+          title="No products found"
+          message="Try adjusting your search or filters."
+          actionLabel="Clear Filters"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <div class="products-grid">
+          @for (product of products(); track product.id) {
+            <app-product-card
+              [product]="product"
+              [inStock]="stockMap().get(product.id)?.inStock ?? product.active"
+              [stockQuantity]="stockMap().get(product.id)?.quantity"
+            />
+          }
+        </div>
+
+        <app-pagination
+          [currentPage]="currentPage()"
+          [totalPages]="totalPages()"
+          [totalElements]="totalElements()"
+          [pageSize]="pageSize()"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)"
+        />
+      }
+    </main>
+  </div>
+</div>

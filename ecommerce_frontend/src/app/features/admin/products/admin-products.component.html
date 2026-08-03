@@ -1,0 +1,160 @@
+<div class="admin-products">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Product Management</h1>
+      <p class="page-subtitle">Add, edit, or remove products in your catalog</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="openCreateModal()" class="add-btn">
+      <mat-icon>add</mat-icon>
+      Add Product
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton variant="table-row" [count]="8" />
+  } @else if (products().length === 0) {
+    <app-empty-state
+      icon="inventory_2"
+      title="No products found"
+      message="Get started by creating your first product."
+      actionLabel="Add Product"
+      (action)="openCreateModal()"
+    />
+  } @else {
+    <div class="table-container">
+      <table mat-table [dataSource]="products()" class="admin-table">
+
+        <!-- Image Column -->
+        <ng-container matColumnDef="image">
+          <th mat-header-cell *matHeaderCellDef>Image</th>
+          <td mat-cell *matCellDef="let p">
+            <img [src]="p.imageUrl || 'assets/placeholder-product.png'" [alt]="p.name" class="product-thumb" />
+          </td>
+        </ng-container>
+
+        <!-- Name Column -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let p">
+            <strong>{{ p.name }}</strong>
+          </td>
+        </ng-container>
+
+        <!-- Category Column -->
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef>Category</th>
+          <td mat-cell *matCellDef="let p">{{ p.categoryName }}</td>
+        </ng-container>
+
+        <!-- Price Column -->
+        <ng-container matColumnDef="price">
+          <th mat-header-cell *matHeaderCellDef>Price</th>
+          <td mat-cell *matCellDef="let p">{{ formatPrice(p.price) }}</td>
+        </ng-container>
+
+        <!-- SKU Column -->
+        <ng-container matColumnDef="sku">
+          <th mat-header-cell *matHeaderCellDef>SKU</th>
+          <td mat-cell *matCellDef="let p"><code>{{ p.sku }}</code></td>
+        </ng-container>
+
+        <!-- Active Column -->
+        <ng-container matColumnDef="active">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="status-badge" [class.status-badge--active]="p.active">
+              {{ p.active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-icon-button color="primary" (click)="openEditModal(p)" title="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteProduct(p)" title="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <app-pagination
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalElements]="totalElements()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    />
+  }
+
+  <!-- ── Create / Edit Modal ────────────────────────────────────── -->
+  @if (showModal()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">
+          {{ editingProduct() ? 'Edit Product' : 'Add New Product' }}
+        </h2>
+
+        <form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="modal-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Product Name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g. Wireless Headphones" />
+          </mat-form-field>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Price ($)</mat-label>
+              <input matInput type="number" formControlName="price" step="0.01" min="0" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>SKU</mat-label>
+              <input matInput formControlName="sku" placeholder="e.g. ELEC-001" />
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Category</mat-label>
+            <mat-select formControlName="categoryId">
+              @for (cat of categories(); track cat.id) {
+                <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Image URL</mat-label>
+            <input matInput formControlName="imageUrl" placeholder="https://example.com/image.jpg" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="3"></textarea>
+          </mat-form-field>
+
+          <div class="modal-actions">
+            <button mat-button type="button" (click)="closeModal()">Cancel</button>
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              [disabled]="productForm.invalid || saving()"
+            >
+              {{ saving() ? 'Saving...' : 'Save Product' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

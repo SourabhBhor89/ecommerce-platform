@@ -1,0 +1,206 @@
+<div class="checkout-page container">
+  @if (placedOrder(); as order) {
+    <!-- ── Order Confirmation View ────────────────────────────────── -->
+    <div class="order-success">
+      <div class="order-success__icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <h1 class="order-success__title">Thank You for Your Order!</h1>
+      <p class="order-success__subtitle">
+        Order <strong>#{{ order.id }}</strong> has been placed successfully.
+      </p>
+
+      <div class="order-success__details">
+        <div class="success-row">
+          <span>Status:</span>
+          <span class="status-badge status-badge--pending">{{ order.status }}</span>
+        </div>
+        <div class="success-row">
+          <span>Total Paid:</span>
+          <strong>{{ formatPrice(order.totalPrice) }}</strong>
+        </div>
+        <div class="success-row">
+          <span>Shipping To:</span>
+          <span>{{ order.shippingAddress }}, {{ order.shippingCity }}, {{ order.shippingState }} {{ order.shippingZipCode }}</span>
+        </div>
+      </div>
+
+      <div class="order-success__actions">
+        <a mat-raised-button color="primary" [routerLink]="['/orders', order.id]">
+          <mat-icon>receipt_long</mat-icon>
+          View Order Details
+        </a>
+        <a mat-stroked-button routerLink="/products">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+  } @else {
+    <h1 class="checkout-page__title">Checkout</h1>
+
+    <div class="checkout-layout">
+      <!-- Stepper Section -->
+      <div class="checkout-stepper">
+        <mat-stepper linear #stepper class="custom-stepper">
+
+          <!-- STEP 1: Shipping Address -->
+          <mat-step [stepControl]="addressForm" label="Shipping Address">
+            <form [formGroup]="addressForm" class="step-form">
+              <h2 class="step-title">Where should we deliver?</h2>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Street Address</mat-label>
+                <input matInput formControlName="shippingAddress" placeholder="123 Main St, Apt 4B" />
+                @if (addressForm.get('shippingAddress')?.hasError('required')) {
+                  <mat-error>Address is required</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>City</mat-label>
+                  <input matInput formControlName="shippingCity" placeholder="New York" />
+                  @if (addressForm.get('shippingCity')?.hasError('required')) {
+                    <mat-error>City is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>State / Province</mat-label>
+                  <input matInput formControlName="shippingState" placeholder="NY" />
+                  @if (addressForm.get('shippingState')?.hasError('required')) {
+                    <mat-error>State is required</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Zip / Postal Code</mat-label>
+                  <input matInput formControlName="shippingZipCode" placeholder="452001" maxlength="10" />
+                  @if (addressForm.get('shippingZipCode')?.hasError('required')) {
+                    <mat-error>Postal code is required</mat-error>
+                  } @else if (addressForm.get('shippingZipCode')?.hasError('pattern')) {
+                    <mat-error>Enter valid 6-digit postal code (e.g. 452001)</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Country</mat-label>
+                  <input matInput formControlName="shippingCountry" />
+                </mat-form-field>
+              </div>
+
+              <div class="step-actions">
+                <button mat-raised-button color="primary" matStepperNext [disabled]="addressForm.invalid">
+                  Continue to Payment
+                </button>
+              </div>
+            </form>
+          </mat-step>
+
+          <!-- STEP 2: Payment Method -->
+          <mat-step [stepControl]="paymentForm" label="Payment Method">
+            <form [formGroup]="paymentForm" class="step-form">
+              <h2 class="step-title">How would you like to pay?</h2>
+
+              <mat-radio-group formControlName="paymentMethod" class="payment-methods">
+                <div class="payment-option">
+                  <mat-radio-button value="CARD">Credit / Debit Card</mat-radio-button>
+                </div>
+              </mat-radio-group>
+
+              <div class="card-details">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Card Number</mat-label>
+                  <input matInput formControlName="cardNumber" placeholder="1234567890123456" maxlength="16" />
+                  <mat-icon matSuffix>credit_card</mat-icon>
+                </mat-form-field>
+
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Expiry (MM/YY)</mat-label>
+                    <input matInput formControlName="expiry" placeholder="12/26" maxlength="5" />
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>CVV</mat-label>
+                    <input matInput formControlName="cvv" placeholder="123" maxlength="4" type="password" />
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button mat-button matStepperPrevious>Back</button>
+                <button mat-raised-button color="primary" matStepperNext [disabled]="paymentForm.invalid">
+                  Review Order
+                </button>
+              </div>
+            </form>
+          </mat-step>
+
+          <!-- STEP 3: Order Summary & Place Order -->
+          <mat-step label="Review & Place Order">
+            <div class="step-form">
+              <h2 class="step-title">Final Review</h2>
+
+              <div class="review-block">
+                <h3>Shipping To:</h3>
+                <p>{{ addressForm.value.shippingAddress }}</p>
+                <p>{{ addressForm.value.shippingCity }}, {{ addressForm.value.shippingState }} {{ addressForm.value.shippingZipCode }}</p>
+              </div>
+
+              <div class="review-block">
+                <h3>Items ({{ summary().itemCount }}):</h3>
+                <div class="review-items">
+                  @for (item of cartItems(); track item.productId) {
+                    <div class="review-item">
+                      <span>{{ item.product?.name }} (×{{ item.quantity }})</span>
+                      <span>{{ formatPrice((item.product?.price ?? 0) * item.quantity) }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button mat-button matStepperPrevious>Back</button>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  class="place-order-btn"
+                  [disabled]="placingOrder()"
+                  (click)="placeOrder()"
+                >
+                  @if (placingOrder()) {
+                    Placing Order...
+                  } @else {
+                    Place Order ({{ formatPrice(summary().subtotal) }})
+                  }
+                </button>
+              </div>
+            </div>
+          </mat-step>
+
+        </mat-stepper>
+      </div>
+
+      <!-- Right Summary Panel -->
+      <div class="checkout-summary">
+        <div class="summary-card">
+          <h2 class="summary-card__title">Order Summary</h2>
+          @for (item of cartItems(); track item.productId) {
+            <div class="summary-item">
+              <span>{{ item.product?.name }} × {{ item.quantity }}</span>
+              <span>{{ formatPrice((item.product?.price ?? 0) * item.quantity) }}</span>
+            </div>
+          }
+          <mat-divider />
+          <div class="summary-total">
+            <span>Total</span>
+            <span>{{ formatPrice(summary().subtotal) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

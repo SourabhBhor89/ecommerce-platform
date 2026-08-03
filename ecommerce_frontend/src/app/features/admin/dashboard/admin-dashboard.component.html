@@ -1,0 +1,78 @@
+<div class="admin-dashboard">
+  <div class="dashboard-header">
+    <div>
+      <h1 class="dashboard-title">Admin Dashboard</h1>
+      <p class="dashboard-subtitle">Overview of your store performance & management</p>
+    </div>
+  </div>
+
+  <!-- Metric Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-card__icon" style="background: #e0e7ff; color: #4338ca;">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <div class="metric-card__info">
+        <span class="metric-card__label">Total Products</span>
+        <span class="metric-card__val">{{ totalProducts() }}</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-card__icon" style="background: #fce7f3; color: #be185d;">
+        <mat-icon>category</mat-icon>
+      </div>
+      <div class="metric-card__info">
+        <span class="metric-card__label">Categories</span>
+        <span class="metric-card__val">{{ totalCategories() }}</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-card__icon" style="background: #d1fae5; color: #047857;">
+        <mat-icon>warehouse</mat-icon>
+      </div>
+      <div class="metric-card__info">
+        <span class="metric-card__label">Inventory System</span>
+        <span class="metric-card__val">Active</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-card__icon" style="background: #fef3c7; color: #b45309;">
+        <mat-icon>group</mat-icon>
+      </div>
+      <div class="metric-card__info">
+        <span class="metric-card__label">Total Users</span>
+        <span class="metric-card__val">{{ totalUsers() }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Management Links -->
+  <div class="quick-links">
+    <h2 class="section-title">Quick Actions</h2>
+    <div class="links-grid">
+      <a routerLink="/admin/products" class="action-card">
+        <mat-icon>add_box</mat-icon>
+        <span>Manage Products</span>
+      </a>
+      <a routerLink="/admin/categories" class="action-card">
+        <mat-icon>label</mat-icon>
+        <span>Manage Categories</span>
+      </a>
+      <a routerLink="/admin/inventory" class="action-card">
+        <mat-icon>tune</mat-icon>
+        <span>Update Stock</span>
+      </a>
+      <a routerLink="/admin/orders" class="action-card">
+        <mat-icon>receipt_long</mat-icon>
+        <span>View Orders</span>
+      </a>
+      <a routerLink="/admin/users" class="action-card">
+        <mat-icon>people</mat-icon>
+        <span>Manage Users</span>
+      </a>
+    </div>
+  </div>
+</div>

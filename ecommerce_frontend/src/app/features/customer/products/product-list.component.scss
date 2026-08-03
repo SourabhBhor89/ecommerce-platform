@@ -1,0 +1,155 @@
+.product-list {
+  background: var(--gray-50);
+  min-height: calc(100vh - var(--header-height));
+
+  &__header {
+    background: linear-gradient(135deg, var(--gray-900) 0%, #1e1b4b 100%);
+    padding: 2rem 0;
+    color: white;
+    margin-bottom: 0;
+  }
+
+  &__header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  &__count {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+
+  &__main {
+    min-height: 400px;
+    width: 100%;
+  }
+}
+
+/* ── Top Filter Bar (Flipkart Style Above Products Grid) ──────────────── */
+.top-filter-bar {
+  background: white;
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  padding: 1rem 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+
+  &--search {
+    flex: 2;
+    min-width: 220px;
+  }
+
+  &--category {
+    flex: 1.5;
+    min-width: 180px;
+  }
+
+  &--price {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1.5;
+    min-width: 220px;
+  }
+
+  &--sort {
+    flex: 1.5;
+    min-width: 180px;
+  }
+
+  &--clear {
+    margin-left: auto;
+  }
+}
+
+.filter-field {
+  width: 100%;
+  margin-bottom: -1.25em; // Compensate for Angular Material form field bottom margin
+
+  &--price {
+    width: 105px;
+  }
+}
+
+.price-dash {
+  color: var(--gray-400);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.clear-filters-btn {
+  font-size: var(--font-size-xs) !important;
+  font-weight: 700 !important;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 2px;
+  }
+}
+
+/* ── Products Grid ─────────────────────────────────────────────────── */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 2rem;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .top-filter-bar__inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-item {
+    width: 100%;
+    min-width: 0;
+
+    &--clear {
+      margin-left: 0;
+      justify-content: center;
+    }
+  }
+
+  .filter-field--price {
+    flex: 1;
+    width: auto;
+  }
+}

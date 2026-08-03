@@ -1,0 +1,9 @@
+**/target/classes/
+**/target/maven-status/
+**/target/generated-sources/
+**/target/generated-test-sources/
+**/target/test-classes/
+.git/
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,117 @@
+<div class="order-detail-page container">
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb">
+    <a routerLink="/orders" class="breadcrumb__link">
+      <mat-icon>arrow_back</mat-icon>
+      Back to My Orders
+    </a>
+  </nav>
+
+  @if (loading()) {
+    <app-skeleton variant="rect" height="400px" />
+  } @else if (error()) {
+    <app-empty-state
+      icon="error_outline"
+      [title]="error()!"
+      actionLabel="View All Orders"
+      actionRoute="/orders"
+    />
+  } @else {
+    @if (order(); as o) {
+      <!-- Header -->
+      <div class="order-header">
+        <div>
+          <h1 class="order-title">Order #{{ o.id }}</h1>
+          <p class="order-date">Placed on {{ o.createdAt | date: 'medium' }}</p>
+        </div>
+
+        <div class="order-header__right">
+          <span class="status-chip" [class]="'status--' + o.status.toLowerCase()">
+            {{ o.status }}
+          </span>
+          @if (o.status === 'PENDING' || o.status === 'CONFIRMED') {
+            <button mat-stroked-button color="warn" (click)="cancelOrder()">
+              Cancel Order
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Status Tracker Bar (if not cancelled) -->
+      @if (o.status !== 'CANCELLED') {
+        <div class="tracker-card">
+          <h2 class="tracker-title">Order Status</h2>
+          <div class="tracker-steps">
+            @for (step of statusSteps; track step; let last = $last) {
+              <div class="tracker-step" [class.tracker-step--active]="isStepComplete(step)">
+                <div class="tracker-step__icon">
+                  <mat-icon>{{ isStepComplete(step) ? 'check' : 'radio_button_unchecked' }}</mat-icon>
+                </div>
+                <span class="tracker-step__label">{{ step }}</span>
+                @if (!last) {
+                  <div class="tracker-step__line" [class.tracker-step__line--active]="isStepComplete(statusSteps[$index + 1])"></div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Content Grid -->
+      <div class="order-grid">
+        <!-- Items -->
+        <div class="items-card">
+          <h2 class="card-title">Ordered Items ({{ o.items.length }})</h2>
+          <mat-divider />
+
+          @for (item of o.items; track item.id) {
+            <div class="item-row">
+              <img
+                class="item-img"
+                [src]="getProductImage(item.productId)"
+                [alt]="getProductName(item.productId)"
+              />
+              <div class="item-info">
+                <a [routerLink]="['/products', item.productId]" class="item-name">
+                  {{ getProductName(item.productId) }}
+                </a>
+                <span class="item-qty">Qty: {{ item.quantity }} × {{ formatPrice(item.price) }}</span>
+              </div>
+              <div class="item-subtotal">
+                {{ formatPrice(item.price * item.quantity) }}
+              </div>
+            </div>
+            <mat-divider />
+          }
+        </div>
+
+        <!-- Shipping & Payment Summary -->
+        <div class="summary-col">
+          <div class="info-card">
+            <h2 class="card-title">Shipping Address</h2>
+            <p>{{ o.shippingAddress }}</p>
+            <p>{{ o.shippingCity }}, {{ o.shippingState }} {{ o.shippingZipCode }}</p>
+            <p>{{ o.shippingCountry }}</p>
+          </div>
+
+          <div class="info-card">
+            <h2 class="card-title">Payment Summary</h2>
+            <div class="sum-row">
+              <span>Subtotal</span>
+              <span>{{ formatPrice(o.totalPrice) }}</span>
+            </div>
+            <div class="sum-row">
+              <span>Shipping</span>
+              <span class="free">FREE</span>
+            </div>
+            <mat-divider />
+            <div class="sum-row sum-row--total">
+              <span>Total</span>
+              <span>{{ formatPrice(o.totalPrice) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,75 @@
+@if (totalPages > 1) {
+  <nav class="pagination" aria-label="Pagination">
+
+    <!-- ── Info + Page Size Selector ──────────────────────────────── -->
+    <div class="pagination__meta">
+      <span class="pagination__info" aria-live="polite">
+        Showing <strong>{{ rangeStart }}–{{ rangeEnd }}</strong> of
+        <strong>{{ totalElements }}</strong> results
+      </span>
+
+      @if (pageSizeOptions.length > 1) {
+        <div class="pagination__size-selector">
+          <span class="pagination__size-label">Per page:</span>
+          <mat-form-field appearance="outline" class="pagination__size-field">
+            <mat-select
+              [value]="pageSize"
+              (selectionChange)="onPageSizeChange($event.value)"
+              aria-label="Items per page"
+            >
+              @for (opt of pageSizeOptions; track opt) {
+                <mat-option [value]="opt">{{ opt }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+    </div>
+
+    <!-- ── Page Buttons ───────────────────────────────────────────── -->
+    <div class="pagination__controls">
+
+      <!-- Previous -->
+      <button
+        mat-icon-button
+        class="pagination__btn pagination__btn--nav"
+        [disabled]="currentPage === 0"
+        (click)="prev()"
+        aria-label="Previous page"
+      >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      <!-- Page numbers -->
+      @for (page of pages(); track $index) {
+        @if (isEllipsis(page)) {
+          <span class="pagination__ellipsis" aria-hidden="true">…</span>
+        } @else {
+          <button
+            mat-button
+            class="pagination__btn"
+            [class.pagination__btn--active]="page === currentPage"
+            (click)="goTo(page)"
+            [attr.aria-label]="'Page ' + toPageNumber(page)"
+            [attr.aria-current]="page === currentPage ? 'page' : null"
+          >
+            {{ toPageNumber(page) }}
+          </button>
+        }
+      }
+
+      <!-- Next -->
+      <button
+        mat-icon-button
+        class="pagination__btn pagination__btn--nav"
+        [disabled]="currentPage >= totalPages - 1"
+        (click)="next()"
+        aria-label="Next page"
+      >
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+
+    </div>
+
+  </nav>
+}

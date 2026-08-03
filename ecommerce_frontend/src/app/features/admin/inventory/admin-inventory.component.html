@@ -1,0 +1,90 @@
+<div class="admin-inventory">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Inventory Management</h1>
+      <p class="page-subtitle">Track and update stock levels across all products</p>
+    </div>
+    <button mat-stroked-button (click)="loadInventory()" class="refresh-btn">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton variant="table-row" [count]="8" />
+  } @else if (items().length === 0) {
+    <app-empty-state
+      icon="warehouse"
+      title="No inventory items"
+      message="Products must be created before inventory can be managed."
+    />
+  } @else {
+    <div class="table-container">
+      <table mat-table [dataSource]="items()" class="admin-table">
+
+        <ng-container matColumnDef="productId">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let item">#{{ item.productId }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="productName">
+          <th mat-header-cell *matHeaderCellDef>Product</th>
+          <td mat-cell *matCellDef="let item">
+            <strong>{{ item.productName }}</strong>
+            <br />
+            <small class="sku-text">{{ item.sku }}</small>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef>Category</th>
+          <td mat-cell *matCellDef="let item">{{ item.categoryName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef>Current Stock</th>
+          <td mat-cell *matCellDef="let item">
+            @if (stockForms.get(item.productId); as fg) {
+              <form [formGroup]="fg" class="stock-form" (ngSubmit)="updateStock(item.productId)">
+                <mat-form-field appearance="outline" class="qty-field">
+                  <input matInput type="number" formControlName="quantity" min="0" />
+                </mat-form-field>
+              </form>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let item">
+            @if (item.quantity === 0) {
+              <span class="stock-chip stock-chip--out">Out of Stock</span>
+            } @else if (item.quantity <= 5) {
+              <span class="stock-chip stock-chip--low">Low Stock ({{ item.quantity }})</span>
+            } @else {
+              <span class="stock-chip stock-chip--ok">In Stock</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let item">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="updateStock(item.productId)"
+              [disabled]="updatingId() === item.productId || stockForms.get(item.productId)?.invalid"
+              class="save-stock-btn"
+            >
+              {{ updatingId() === item.productId ? 'Saving...' : 'Update' }}
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  }
+</div>

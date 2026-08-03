@@ -1,0 +1,77 @@
+<div class="auth-layout">
+
+  <!-- ── Left Panel: Brand / Illustration ─────────────────────────────── -->
+  <div class="auth-layout__panel" aria-hidden="true">
+    <div class="auth-layout__panel-content">
+
+      <a routerLink="/home" class="auth-layout__brand">
+        <mat-icon class="auth-layout__brand-icon">shopping_bag</mat-icon>
+        <span>ShopZone</span>
+      </a>
+
+      <div class="auth-layout__hero">
+        <div class="auth-layout__icon-grid">
+          <div class="icon-bubble icon-bubble--lg">
+            <mat-icon>local_shipping</mat-icon>
+          </div>
+          <div class="icon-bubble icon-bubble--md">
+            <mat-icon>verified</mat-icon>
+          </div>
+          <div class="icon-bubble icon-bubble--sm">
+            <mat-icon>star</mat-icon>
+          </div>
+          <div class="icon-bubble icon-bubble--md">
+            <mat-icon>payments</mat-icon>
+          </div>
+          <div class="icon-bubble icon-bubble--sm">
+            <mat-icon>favorite</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-layout__copy">
+        <h1 class="auth-layout__headline">
+          Shop Smarter,<br />Live Better.
+        </h1>
+        <p class="auth-layout__subline">
+          Millions of products at your fingertips.
+          Fast delivery, easy returns, and 24/7 support.
+        </p>
+      </div>
+
+      <div class="auth-layout__features">
+        <div class="auth-feature">
+          <mat-icon class="auth-feature__icon">local_shipping</mat-icon>
+          <span>Free shipping on orders over ₹500</span>
+        </div>
+        <div class="auth-feature">
+          <mat-icon class="auth-feature__icon">verified_user</mat-icon>
+          <span>Secure & encrypted payments</span>
+        </div>
+        <div class="auth-feature">
+          <mat-icon class="auth-feature__icon">replay</mat-icon>
+          <span>Hassle-free 30-day returns</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Right Panel: Auth Form ──────────────────────────────────────── -->
+  <div class="auth-layout__form-panel">
+
+    <!-- Mobile brand header -->
+    <div class="auth-layout__mobile-brand">
+      <a routerLink="/home" class="auth-layout__brand">
+        <mat-icon class="auth-layout__brand-icon">shopping_bag</mat-icon>
+        <span>ShopZone</span>
+      </a>
+    </div>
+
+    <div class="auth-layout__form-container">
+      <router-outlet />
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,201 @@
+// ── Product Card Skeleton ──────────────────────────────────────────────────
+.sk-product-card {
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+
+  &__image {
+    width: 100%;
+    height: 220px;
+    border-radius: 0;
+  }
+
+  &__body {
+    padding: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  &__tag {
+    width: 70px;
+    height: 12px;
+    border-radius: 10px;
+  }
+
+  &__title {
+    width: 100%;
+    height: 16px;
+
+    &--short {
+      width: 65%;
+    }
+  }
+
+  &__price {
+    width: 80px;
+    height: 20px;
+    margin-top: 4px;
+  }
+
+  &__btn {
+    width: 100%;
+    height: 40px;
+    border-radius: var(--border-radius-sm);
+    margin-top: 4px;
+  }
+}
+
+// ── Product Grid Skeleton ──────────────────────────────────────────────────
+.sk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+// ── Product Detail Skeleton ────────────────────────────────────────────────
+.sk-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-2xl);
+  padding: var(--spacing-lg) 0;
+
+  &__image-col { display: flex; flex-direction: column; gap: var(--spacing-md); }
+  &__info-col  { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+  &__main-image {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--border-radius-lg);
+  }
+
+  &__category { width: 80px;  height: 12px; border-radius: 10px; }
+  &__title    { width: 100%; height: 28px; }
+
+  &__title--short { width: 60%; }
+
+  &__rating { width: 120px; height: 18px; border-radius: 10px; }
+  &__price  { width: 100px; height: 32px; }
+
+  &__desc {
+    width: 100%;
+    height: 14px;
+
+    &--short { width: 80%; }
+    &--mid   { width: 90%; }
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-sm);
+  }
+
+  &__btn {
+    flex: 1;
+    height: 48px;
+    border-radius: var(--border-radius-sm);
+
+    &--sm { flex: 0 0 48px; }
+  }
+}
+
+// ── List Item Skeleton ─────────────────────────────────────────────────────
+.sk-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+
+  &__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__title { width: 60%;  height: 14px; }
+  &__sub   { width: 40%;  height: 12px; }
+  &__action{ width: 80px; height: 32px; border-radius: var(--border-radius-sm); }
+}
+
+// ── Table Row Skeleton ─────────────────────────────────────────────────────
+.sk-table-row {
+  display: grid;
+  grid-template-columns: 80px 2fr 1fr 80px 80px;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  align-items: center;
+
+  &__cell {
+    height: 14px;
+    border-radius: var(--border-radius-sm);
+
+    &--sm { max-width: 80px; }
+    &--lg { max-width: 100%; }
+  }
+}
+
+// ── Profile Skeleton ───────────────────────────────────────────────────────
+.sk-profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+
+  &__avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__header-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    flex: 1;
+  }
+
+  &__name  { width: 140px; height: 20px; }
+  &__email { width: 200px; height: 14px; }
+  &__field { width: 100%;  height: 52px; border-radius: var(--border-radius-sm); }
+}
+
+// ── Text Skeleton ──────────────────────────────────────────────────────────
+.sk-text {
+  display: block;
+  margin-bottom: var(--spacing-xs);
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .sk-detail {
+    grid-template-columns: 1fr;
+
+    &__main-image { aspect-ratio: 16/10; }
+  }
+
+  .sk-table-row {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+
+    &__cell--sm:last-child { display: none; }
+  }
+}

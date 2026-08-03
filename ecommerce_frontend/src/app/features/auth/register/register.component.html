@@ -1,0 +1,194 @@
+<section class="auth-card">
+
+  <!-- Header ──────────────────────────────────────────────────────────── -->
+  <div class="auth-card__header">
+    <h1 class="auth-card__title">Create your account</h1>
+    <p class="auth-card__subtitle">Join thousands of happy shoppers</p>
+  </div>
+
+  <!-- Form ────────────────────────────────────────────────────────────── -->
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="auth-card__form"
+    novalidate
+    autocomplete="on"
+  >
+
+    <!-- Name row ──────────────────────────────────────────────────────── -->
+    <div class="auth-card__name-row">
+      <mat-form-field appearance="outline" class="auth-field">
+        <mat-label>First Name</mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input
+          matInput
+          type="text"
+          formControlName="firstName"
+          placeholder="John"
+          autocomplete="given-name"
+          aria-required="true"
+        />
+        @if (getError('firstName', 'First name')) {
+          <mat-error>{{ getError('firstName', 'First name') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="auth-field">
+        <mat-label>Last Name</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="lastName"
+          placeholder="Doe"
+          autocomplete="family-name"
+          aria-required="true"
+        />
+        @if (getError('lastName', 'Last name')) {
+          <mat-error>{{ getError('lastName', 'Last name') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <!-- Email ─────────────────────────────────────────────────────────── -->
+    <mat-form-field appearance="outline" class="auth-field">
+      <mat-label>Email address</mat-label>
+      <mat-icon matPrefix>email</mat-icon>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        aria-required="true"
+      />
+      @if (getError('email', 'Email')) {
+        <mat-error>{{ getError('email', 'Email') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Phone (optional) ──────────────────────────────────────────────── -->
+    <mat-form-field appearance="outline" class="auth-field">
+      <mat-label>Phone (optional)</mat-label>
+      <mat-icon matPrefix>phone</mat-icon>
+      <input
+        matInput
+        type="tel"
+        formControlName="phone"
+        placeholder="+1 234 567 8900"
+        autocomplete="tel"
+      />
+      @if (getError('phone', 'Phone')) {
+        <mat-error>{{ getError('phone', 'Phone') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Password ──────────────────────────────────────────────────────── -->
+    <mat-form-field appearance="outline" class="auth-field">
+      <mat-label>Password</mat-label>
+      <mat-icon matPrefix>lock</mat-icon>
+      <input
+        matInput
+        [type]="passwordVisible() ? 'text' : 'password'"
+        formControlName="password"
+        placeholder="Create a strong password"
+        autocomplete="new-password"
+        aria-required="true"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="togglePassword()"
+        [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+      >
+        <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (getError('password', 'Password')) {
+        <mat-error>{{ getError('password', 'Password') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Password Strength Meter ───────────────────────────────────────── -->
+    @if (form.get('password')?.value && passwordStrength() > 0) {
+      <div class="strength-meter" role="status" [attr.aria-label]="'Password strength: ' + strengthLabel()">
+        <div class="strength-meter__bars">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div
+              class="strength-meter__bar"
+              [class.active]="i <= passwordStrength()"
+              [class]="strengthClass()"
+            ></div>
+          }
+        </div>
+        <span class="strength-meter__label">{{ strengthLabel() }}</span>
+      </div>
+    }
+
+    <!-- Confirm Password ──────────────────────────────────────────────── -->
+    <mat-form-field appearance="outline" class="auth-field">
+      <mat-label>Confirm Password</mat-label>
+      <mat-icon matPrefix>lock_outline</mat-icon>
+      <input
+        matInput
+        [type]="confirmVisible() ? 'text' : 'password'"
+        formControlName="confirmPassword"
+        placeholder="Re-enter your password"
+        autocomplete="new-password"
+        aria-required="true"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="toggleConfirm()"
+        [attr.aria-label]="confirmVisible() ? 'Hide password' : 'Show password'"
+      >
+        <mat-icon>{{ confirmVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (getGroupError('confirmPassword', 'Confirm password')) {
+        <mat-error>{{ getGroupError('confirmPassword', 'Confirm password') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Terms Acceptance ──────────────────────────────────────────────── -->
+    <div class="auth-card__terms">
+      <mat-checkbox formControlName="acceptTerms" color="primary">
+        I agree to the
+        <a href="#" class="auth-card__link auth-card__link--inline">Terms of Service</a>
+        and
+        <a href="#" class="auth-card__link auth-card__link--inline">Privacy Policy</a>
+      </mat-checkbox>
+      @if (termsControl?.touched && termsControl?.hasError('required')) {
+        <mat-error class="terms-error">You must accept the terms to continue</mat-error>
+      }
+    </div>
+
+    <!-- Submit Button ──────────────────────────────────────────────────── -->
+    <button
+      mat-raised-button
+      color="primary"
+      type="submit"
+      class="auth-card__submit"
+      [disabled]="submitting()"
+      aria-live="polite"
+    >
+      @if (submitting()) {
+        <mat-spinner [diameter]="20" class="btn-spinner"></mat-spinner>
+        <span>Creating account…</span>
+      } @else {
+        <mat-icon>person_add</mat-icon>
+        <span>Create Account</span>
+      }
+    </button>
+
+  </form>
+
+  <!-- Divider + Login Link ────────────────────────────────────────────── -->
+  <mat-divider class="auth-card__divider"></mat-divider>
+
+  <p class="auth-card__footer">
+    Already have an account?
+    <a routerLink="/auth/login" class="auth-card__link">Sign in instead</a>
+  </p>
+
+</section>

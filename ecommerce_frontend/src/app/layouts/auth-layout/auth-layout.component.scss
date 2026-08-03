@@ -1,0 +1,239 @@
+.auth-layout {
+  display: flex;
+  min-height: 100vh;
+
+  // ── Left Panel ────────────────────────────────────────────────────────
+  &__panel {
+    flex: 1;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-2xl);
+    overflow: hidden;
+    position: relative;
+
+    // Decorative background circles
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    &::before {
+      width: 400px;
+      height: 400px;
+      top: -100px;
+      right: -100px;
+    }
+
+    &::after {
+      width: 300px;
+      height: 300px;
+      bottom: -50px;
+      left: -50px;
+    }
+  }
+
+  &__panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+  }
+
+  // ── Brand ────────────────────────────────────────────────────────────
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-decoration: none;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+
+    &:hover {
+      color: white;
+    }
+
+    &-icon {
+      font-size: 2rem;
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  // ── Hero Icon Grid ────────────────────────────────────────────────────
+  &__hero {
+    display: flex;
+    justify-content: center;
+  }
+
+  &__icon-grid {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+  }
+
+  // ── Copy ──────────────────────────────────────────────────────────────
+  &__copy {
+    color: white;
+  }
+
+  &__headline {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  &__subline {
+    font-size: var(--font-size-md);
+    opacity: 0.85;
+    line-height: 1.6;
+  }
+
+  // ── Features List ─────────────────────────────────────────────────────
+  &__features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  // ── Mobile Brand ─────────────────────────────────────────────────────
+  &__mobile-brand {
+    display: none;
+    padding: var(--spacing-md) var(--spacing-md) 0;
+
+    .auth-layout__brand {
+      color: var(--primary);
+
+      &:hover {
+        color: var(--primary-dark);
+      }
+
+      &-icon {
+        font-size: 1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+    }
+  }
+
+  // ── Right: Form Panel ─────────────────────────────────────────────────
+  &__form-panel {
+    width: 480px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-base);
+    overflow-y: auto;
+  }
+
+  &__form-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl) var(--spacing-xl);
+  }
+}
+
+// ── Feature Row ──────────────────────────────────────────────────────────
+.auth-feature {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--font-size-sm);
+
+  &__icon {
+    font-size: 1.1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    opacity: 0.9;
+  }
+}
+
+// ── Icon Bubbles ──────────────────────────────────────────────────────────
+.icon-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  animation: float 3s ease-in-out infinite;
+
+  &--lg {
+    width: 72px;
+    height: 72px;
+    mat-icon { font-size: 2rem; width: 2rem; height: 2rem; }
+    animation-delay: 0s;
+  }
+
+  &--md {
+    width: 56px;
+    height: 56px;
+    mat-icon { font-size: 1.5rem; width: 1.5rem; height: 1.5rem; }
+    animation-delay: 0.5s;
+  }
+
+  &--sm {
+    width: 44px;
+    height: 44px;
+    mat-icon { font-size: 1.1rem; width: 1.1rem; height: 1.1rem; }
+    animation-delay: 1s;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .auth-layout {
+    flex-direction: column;
+
+    &__panel {
+      display: none;
+    }
+
+    &__form-panel {
+      width: 100%;
+    }
+
+    &__mobile-brand {
+      display: flex;
+    }
+
+    &__form-container {
+      padding: var(--spacing-md);
+      align-items: flex-start;
+    }
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .auth-layout {
+    &__panel {
+      flex: 0 0 45%;
+    }
+
+    &__form-panel {
+      width: auto;
+      flex: 1;
+    }
+
+    &__headline {
+      font-size: 1.75rem;
+    }
+  }
+}

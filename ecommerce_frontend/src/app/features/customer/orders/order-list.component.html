@@ -1,0 +1,56 @@
+<div class="orders-page container">
+  <h1 class="orders-page__title">My Orders</h1>
+
+  @if (loading()) {
+    <app-skeleton variant="table-row" [count]="5" />
+  } @else if (orders().length === 0) {
+    <app-empty-state
+      icon="receipt_long"
+      title="No orders yet"
+      message="You haven't placed any orders. Start shopping today!"
+      actionLabel="Browse Products"
+      actionRoute="/products"
+    />
+  } @else {
+    <div class="orders-list">
+      @for (order of orders(); track order.id) {
+        <div class="order-card" [routerLink]="['/orders', order.id]">
+          <div class="order-card__header">
+            <div>
+              <span class="order-card__id">Order #{{ order.id }}</span>
+              <span class="order-card__date">{{ order.createdAt | date: 'mediumDate' }}</span>
+            </div>
+            <span class="status-chip" [class]="getStatusClass(order.status)">
+              {{ order.status }}
+            </span>
+          </div>
+
+          <div class="order-card__body">
+            <div class="order-card__info">
+              <span>Items: <strong>{{ order.items.length }} items</strong></span>
+              <span>Total: <strong>{{ formatPrice(order.totalPrice) }}</strong></span>
+              <span>Ship to: <strong>{{ order.shippingCity }}, {{ order.shippingState }}</strong></span>
+            </div>
+
+            <div class="order-card__actions">
+              @if (order.status === 'PENDING' || order.status === 'CONFIRMED') {
+                <button
+                  mat-stroked-button
+                  color="warn"
+                  (click)="cancelOrder(order, $event)"
+                  class="cancel-btn"
+                >
+                  Cancel Order
+                </button>
+              }
+              <button mat-button color="primary">
+                View Details
+                <mat-icon>chevron_right</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

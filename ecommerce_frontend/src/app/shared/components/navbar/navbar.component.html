@@ -1,0 +1,199 @@
+<header class="navbar" [class.scrolled]="isScrolled()">
+  <mat-toolbar class="navbar__toolbar">
+
+    <!-- ── Brand Logo ──────────────────────────────────────────────────── -->
+    <a routerLink="/home" class="navbar__brand" (click)="closeMobileMenu()">
+      <mat-icon class="navbar__brand-icon">shopping_bag</mat-icon>
+      <span class="navbar__brand-name">ShopZone</span>
+    </a>
+
+    <!-- ── Desktop Nav Links ───────────────────────────────────────────── -->
+    <nav class="navbar__links" aria-label="Main navigation">
+      <a
+        routerLink="/home"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="navbar__link"
+      >Home</a>
+      <a
+        routerLink="/products"
+        routerLinkActive="active"
+        class="navbar__link"
+      >Products</a>
+      <a
+        routerLink="/categories"
+        routerLinkActive="active"
+        class="navbar__link"
+      >Categories</a>
+    </nav>
+
+    <!-- ── Desktop Search ─────────────────────────────────────────────── -->
+    <div class="navbar__search">
+      <mat-form-field appearance="outline" class="navbar__search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          [formControl]="searchControl"
+          placeholder="Search products..."
+          (keyup.enter)="onSearchSubmit()"
+          aria-label="Search products"
+        />
+      </mat-form-field>
+    </div>
+
+    <span class="navbar__spacer"></span>
+
+    <!-- ── Cart Button ────────────────────────────────────────────────── -->
+    <a
+      mat-icon-button
+      routerLink="/cart"
+      class="navbar__cart-btn"
+      aria-label="Shopping cart"
+    >
+      <mat-icon
+        [matBadge]="cartCount() > 0 ? cartCount() : null"
+        matBadgeColor="accent"
+        matBadgeSize="small"
+      >shopping_cart</mat-icon>
+    </a>
+
+    <!-- ── User Menu ──────────────────────────────────────────────────── -->
+    @if (user()) {
+      <button
+        mat-icon-button
+        [matMenuTriggerFor]="userMenu"
+        class="navbar__avatar-btn"
+        aria-label="User menu"
+      >
+        <span class="navbar__avatar">{{ userInitials() }}</span>
+      </button>
+
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <!-- User info header -->
+        <div class="user-menu__header" (click)="$event.stopPropagation()">
+          <span class="user-menu__avatar">{{ userInitials() }}</span>
+          <div class="user-menu__info">
+            <p class="user-menu__email">{{ user()?.email }}</p>
+            <span class="user-menu__role">
+              {{ isAdmin() ? 'Administrator' : 'Customer' }}
+            </span>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        @if (isAdmin()) {
+          <a mat-menu-item routerLink="/admin/dashboard">
+            <mat-icon>dashboard</mat-icon>
+            Admin Dashboard
+          </a>
+          <mat-divider></mat-divider>
+        }
+
+        <a mat-menu-item routerLink="/profile">
+          <mat-icon>person</mat-icon>
+          My Profile
+        </a>
+        <a mat-menu-item routerLink="/orders">
+          <mat-icon>receipt_long</mat-icon>
+          My Orders
+        </a>
+        <a mat-menu-item routerLink="/wishlist">
+          <mat-icon>favorite_border</mat-icon>
+          Wishlist
+        </a>
+
+        <mat-divider></mat-divider>
+
+        <button mat-menu-item (click)="logout()" class="logout-btn">
+          <mat-icon>logout</mat-icon>
+          Sign Out
+        </button>
+      </mat-menu>
+    } @else {
+      <a mat-button routerLink="/auth/login" class="navbar__login-btn">
+        Sign In
+      </a>
+      <a mat-raised-button color="primary" routerLink="/auth/register" class="navbar__register-btn">
+        Get Started
+      </a>
+    }
+
+    <!-- ── Mobile Menu Toggle ─────────────────────────────────────────── -->
+    <button
+      mat-icon-button
+      class="navbar__mobile-toggle"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-label="Toggle mobile menu"
+    >
+      <mat-icon>{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
+    </button>
+
+  </mat-toolbar>
+
+  <!-- ── Mobile Dropdown Menu ─────────────────────────────────────────── -->
+  @if (mobileMenuOpen()) {
+    <div class="navbar__mobile-menu" role="dialog" aria-label="Mobile navigation">
+
+      <!-- Mobile Search -->
+      <div class="navbar__mobile-search">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            [formControl]="searchControl"
+            placeholder="Search products..."
+            (keyup.enter)="onSearchSubmit()"
+            aria-label="Search products"
+          />
+        </mat-form-field>
+      </div>
+
+      <!-- Mobile Nav Links -->
+      <nav class="navbar__mobile-links" aria-label="Mobile navigation">
+        <a routerLink="/home" routerLinkActive="active" class="mobile-link" (click)="closeMobileMenu()">
+          <mat-icon>home</mat-icon> Home
+        </a>
+        <a routerLink="/products" routerLinkActive="active" class="mobile-link" (click)="closeMobileMenu()">
+          <mat-icon>storefront</mat-icon> Products
+        </a>
+        <a routerLink="/categories" routerLinkActive="active" class="mobile-link" (click)="closeMobileMenu()">
+          <mat-icon>category</mat-icon> Categories
+        </a>
+        <a routerLink="/cart" routerLinkActive="active" class="mobile-link" (click)="closeMobileMenu()">
+          <mat-icon>shopping_cart</mat-icon> Cart
+          @if (cartCount() > 0) {
+            <span class="mobile-link__badge">{{ cartCount() }}</span>
+          }
+        </a>
+
+        @if (user()) {
+          <mat-divider></mat-divider>
+          <a routerLink="/profile" routerLinkActive="active" class="mobile-link" (click)="closeMobileMenu()">
+            <mat-icon>person</mat-icon> My Profile
+          </a>
+          <a routerLink="/orders" routerLinkActive="active" class="mobile-link" (click)="closeMobileMenu()">
+            <mat-icon>receipt_long</mat-icon> My Orders
+          </a>
+          @if (isAdmin()) {
+            <a routerLink="/admin/dashboard" routerLinkActive="active" class="mobile-link" (click)="closeMobileMenu()">
+              <mat-icon>dashboard</mat-icon> Admin Dashboard
+            </a>
+          }
+          <button class="mobile-link mobile-link--logout" (click)="logout()">
+            <mat-icon>logout</mat-icon> Sign Out
+          </button>
+        } @else {
+          <mat-divider></mat-divider>
+          <a routerLink="/auth/login" class="mobile-link" (click)="closeMobileMenu()">
+            <mat-icon>login</mat-icon> Sign In
+          </a>
+          <a routerLink="/auth/register" class="mobile-link" (click)="closeMobileMenu()">
+            <mat-icon>person_add</mat-icon> Get Started
+          </a>
+        }
+      </nav>
+    </div>
+  }
+</header>

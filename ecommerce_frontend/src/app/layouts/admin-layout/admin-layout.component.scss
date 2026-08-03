@@ -1,0 +1,290 @@
+// ── Layout Container ─────────────────────────────────────────────────────
+.admin-layout {
+  height: 100vh;
+  overflow: hidden;
+
+  // ── Sidenav ───────────────────────────────────────────────────────────
+  &__sidenav {
+    width: 240px;
+    background: var(--gray-900);
+    border-right: none !important;
+    transition: width var(--transition-base);
+
+    &.collapsed {
+      width: 64px;
+    }
+
+    // Override Material sidenav styles
+    ::ng-deep .mat-drawer-inner-container {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+  }
+
+  // ── Main Content Area ─────────────────────────────────────────────────
+  &__content {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--gray-100);
+    overflow: hidden;
+  }
+
+  // ── Page area (scrollable) ────────────────────────────────────────────
+  &__page {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--spacing-lg);
+  }
+}
+
+// ── Sidenav Internals ──────────────────────────────────────────────────────
+.sidenav {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--spacing-sm);
+    height: var(--header-height);
+    flex-shrink: 0;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-decoration: none;
+    color: white;
+    overflow: hidden;
+    white-space: nowrap;
+
+    &:hover { color: white; }
+
+    &-icon {
+      font-size: 1.75rem;
+      width: 1.75rem;
+      height: 1.75rem;
+      color: var(--primary-light);
+      flex-shrink: 0;
+    }
+
+    &-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+  }
+
+  &__collapse-btn {
+    color: var(--gray-500) !important;
+    flex-shrink: 0;
+
+    &:hover {
+      color: white !important;
+    }
+  }
+
+  &__nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--spacing-sm) 0;
+
+    // Scrollbar styling
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  }
+
+  &__nav-item {
+    color: var(--gray-400) !important;
+    border-radius: var(--border-radius) !important;
+    margin: 2px var(--spacing-sm) !important;
+    transition: background var(--transition-fast), color var(--transition-fast) !important;
+
+    mat-icon {
+      color: var(--gray-500) !important;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: white !important;
+
+      mat-icon {
+        color: var(--primary-light) !important;
+      }
+    }
+
+    &.active {
+      background: rgba(63, 81, 181, 0.3) !important;
+      color: white !important;
+
+      mat-icon {
+        color: var(--primary-light) !important;
+      }
+    }
+  }
+
+  &__footer {
+    padding: var(--spacing-sm);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__footer-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: 0.75rem var(--spacing-sm);
+    border-radius: var(--border-radius);
+    color: var(--gray-500);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    width: 100%;
+    transition: background var(--transition-fast), color var(--transition-fast);
+    white-space: nowrap;
+    overflow: hidden;
+
+    mat-icon {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+  }
+}
+
+// ── Admin Header ──────────────────────────────────────────────────────────
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 var(--spacing-md);
+  background: white;
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  z-index: 10;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  &__menu-btn {
+    display: none !important;
+    color: var(--text-secondary) !important;
+  }
+
+  &__title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  &__icon-btn {
+    color: var(--text-secondary) !important;
+    text-decoration: none;
+  }
+
+  &__avatar-btn {
+    margin-left: var(--spacing-xs);
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+  }
+}
+
+// ── User Menu (shared) ────────────────────────────────────────────────────
+.user-menu {
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    cursor: default;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  &__email {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--text-primary);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__role {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+.logout-btn {
+  color: var(--warn) !important;
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────
+@media (max-width: 1024px) {
+  .admin-layout {
+    &__sidenav {
+      width: 240px !important;
+    }
+  }
+
+  .admin-header {
+    &__menu-btn {
+      display: flex !important;
+    }
+  }
+
+  // On mobile, sidenav overlays
+  ::ng-deep .mat-drawer {
+    &[mode="over"] {
+      .admin-layout__sidenav {
+        width: 240px !important;
+      }
+    }
+  }
+}

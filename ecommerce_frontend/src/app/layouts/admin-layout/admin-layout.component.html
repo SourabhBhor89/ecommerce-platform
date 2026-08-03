@@ -1,0 +1,144 @@
+<mat-sidenav-container class="admin-layout" autosize>
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+  <mat-sidenav
+    class="admin-layout__sidenav"
+    [class.collapsed]="sidebarCollapsed()"
+    mode="side"
+    [opened]="sidebarOpen()"
+    position="start"
+  >
+
+    <!-- Sidebar Header -->
+    <div class="sidenav__header">
+      <a routerLink="/admin/dashboard" class="sidenav__brand">
+        <mat-icon class="sidenav__brand-icon">shopping_bag</mat-icon>
+        @if (!sidebarCollapsed()) {
+          <span class="sidenav__brand-name">ShopZone</span>
+        }
+      </a>
+      <button
+        mat-icon-button
+        class="sidenav__collapse-btn"
+        (click)="toggleCollapsed()"
+        [matTooltip]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        matTooltipPosition="right"
+        aria-label="Toggle sidebar"
+      >
+        <mat-icon>{{ sidebarCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+      </button>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Nav Items -->
+    <nav class="sidenav__nav" aria-label="Admin navigation">
+      <mat-nav-list>
+        @for (item of navItems; track item.route) {
+          <a
+            mat-list-item
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            class="sidenav__nav-item"
+            [matTooltip]="sidebarCollapsed() ? item.label : ''"
+            matTooltipPosition="right"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            @if (!sidebarCollapsed()) {
+              <span matListItemTitle>{{ item.label }}</span>
+            }
+          </a>
+        }
+      </mat-nav-list>
+    </nav>
+
+    <mat-divider></mat-divider>
+
+    <!-- Sidebar Footer Actions -->
+    <div class="sidenav__footer">
+      <button
+        mat-list-item
+        class="sidenav__footer-btn"
+        (click)="goToStorefront()"
+        [matTooltip]="sidebarCollapsed() ? 'View Storefront' : ''"
+        matTooltipPosition="right"
+      >
+        <mat-icon>store</mat-icon>
+        @if (!sidebarCollapsed()) {
+          <span>View Storefront</span>
+        }
+      </button>
+    </div>
+
+  </mat-sidenav>
+
+  <!-- ── Main Content ─────────────────────────────────────────────────── -->
+  <mat-sidenav-content class="admin-layout__content">
+
+    <!-- Top Header Bar -->
+    <header class="admin-header">
+      <div class="admin-header__left">
+        <!-- Mobile sidebar toggle -->
+        <button
+          mat-icon-button
+          class="admin-header__menu-btn"
+          (click)="toggleSidebar()"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="admin-header__title">Admin Panel</span>
+      </div>
+
+      <div class="admin-header__right">
+        <!-- Storefront link -->
+        <a
+          mat-icon-button
+          routerLink="/home"
+          matTooltip="View Storefront"
+          aria-label="Go to storefront"
+          class="admin-header__icon-btn"
+        >
+          <mat-icon>open_in_new</mat-icon>
+        </a>
+
+        <!-- User menu -->
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="adminUserMenu"
+          class="admin-header__avatar-btn"
+          aria-label="User menu"
+        >
+          <span class="admin-header__avatar">{{ userInitials() }}</span>
+        </button>
+
+        <mat-menu #adminUserMenu="matMenu" xPosition="before">
+          <div class="user-menu__header" (click)="$event.stopPropagation()">
+            <span class="user-menu__avatar">{{ userInitials() }}</span>
+            <div>
+              <p class="user-menu__email">{{ user()?.email }}</p>
+              <span class="user-menu__role">Administrator</span>
+            </div>
+          </div>
+          <mat-divider></mat-divider>
+          <a mat-menu-item routerLink="/profile">
+            <mat-icon>person</mat-icon>
+            My Profile
+          </a>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()" class="logout-btn">
+            <mat-icon>logout</mat-icon>
+            Sign Out
+          </button>
+        </mat-menu>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="admin-layout__page">
+      <router-outlet />
+    </main>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

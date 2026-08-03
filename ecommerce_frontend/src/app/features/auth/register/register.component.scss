@@ -1,0 +1,161 @@
+// Register shares base .auth-card styles defined in login.component.scss
+// This file adds register-specific overrides and the strength meter.
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__title {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  &__subtitle {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  &__name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-sm);
+  }
+
+  &__terms {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: var(--spacing-xs);
+  }
+
+  &__link {
+    color: var(--primary);
+    font-weight: 500;
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      color: var(--primary-dark);
+    }
+
+    &--inline {
+      font-size: inherit;
+    }
+  }
+
+  &__submit {
+    width: 100%;
+    height: 48px;
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-top: var(--spacing-xs);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+  }
+
+  &__divider {
+    margin: 0 !important;
+  }
+
+  &__footer {
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+}
+
+.auth-field {
+  width: 100%;
+}
+
+// ── Password strength meter ───────────────────────────────────────────────
+.strength-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: calc(-1 * var(--spacing-xs));
+  padding: 0 2px;
+
+  &__bars {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+
+  &__bar {
+    height: 4px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--gray-200);
+    transition: background var(--transition-fast);
+
+    &.active {
+      &.weak   { background: #f44336; }
+      &.fair   { background: #ff9800; }
+      &.good   { background: #2196f3; }
+      &.strong { background: #4caf50; }
+    }
+  }
+
+  &__label {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    min-width: 40px;
+    text-align: right;
+  }
+}
+
+// Strength label colors
+.strength-meter__label:has(+ .strength-meter__bar.weak) { color: #f44336; }
+
+// Simpler approach — derive label color from strength class
+.strength-meter:has(.active.weak) .strength-meter__label    { color: #f44336; }
+.strength-meter:has(.active.fair) .strength-meter__label    { color: #ff9800; }
+.strength-meter:has(.active.good) .strength-meter__label    { color: #2196f3; }
+.strength-meter:has(.active.strong) .strength-meter__label  { color: #4caf50; }
+
+// ── Terms error ───────────────────────────────────────────────────────────
+.terms-error {
+  font-size: var(--font-size-xs);
+  color: var(--warn);
+  padding-left: 2px;
+}
+
+// ── Button spinner ────────────────────────────────────────────────────────
+.btn-spinner {
+  display: inline-flex;
+
+  ::ng-deep circle {
+    stroke: white;
+  }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────
+@media (max-width: 420px) {
+  .auth-card {
+    &__name-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}

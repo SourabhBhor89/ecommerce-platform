@@ -1,0 +1,68 @@
+<div class="category-page container">
+  <!-- Header -->
+  <header class="category-page__header">
+    <div class="category-page__title-area">
+      <span class="category-page__badge">Explore Collections</span>
+      <h1 class="category-page__title">Browse by Category</h1>
+      <p class="category-page__subtitle">
+        Find curated products tailored to your lifestyle across our specialized departments.
+      </p>
+    </div>
+  </header>
+
+  <!-- Loading Skeletons -->
+  @if (loading()) {
+    <div class="category-grid">
+      @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
+        <app-skeleton variant="rect" height="220px" />
+      }
+    </div>
+  } @else if (error()) {
+    <app-empty-state
+      icon="error_outline"
+      [title]="error()!"
+      actionLabel="Try Again"
+      (action)="loadCategories()"
+    />
+  } @else if (categories().length === 0) {
+    <app-empty-state
+      icon="category"
+      title="No categories found"
+      message="Check back soon for newly added departments."
+      actionLabel="View Products"
+      actionRoute="/products"
+    />
+  } @else {
+    <!-- Category Cards Grid -->
+    <div class="category-grid">
+      @for (category of categories(); track category.id; let idx = $index) {
+        <a
+          [routerLink]="['/products']"
+          [queryParams]="{ categoryId: category.id }"
+          class="category-card"
+          [style.background]="getCategoryGradient(idx)"
+        >
+          <div class="category-card__overlay"></div>
+
+          <div class="category-card__content">
+            <div class="category-card__icon-wrapper">
+              <mat-icon>{{ getCategoryIcon(category.name) }}</mat-icon>
+            </div>
+
+            <div class="category-card__info">
+              <h2 class="category-card__name">{{ category.name }}</h2>
+              @if (category.description) {
+                <p class="category-card__desc">{{ category.description }}</p>
+              }
+            </div>
+
+            <div class="category-card__action">
+              <span>Explore Products</span>
+              <mat-icon>arrow_forward</mat-icon>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

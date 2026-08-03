@@ -1,0 +1,190 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ecommerce-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./ecommerce_backend/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: ecommerce-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  discovery-server:
+    build:
+      context: ./ecommerce_backend/discovery-server
+      dockerfile: Dockerfile
+    container_name: ecommerce-discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+
+  config-server:
+    build:
+      context: ./ecommerce_backend/config-server
+      dockerfile: Dockerfile
+    container_name: ecommerce-config-server
+    ports:
+      - "8888:8888"
+    environment:
+      SPRING_PROFILES_ACTIVE: native,docker
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+
+  api-gateway:
+    build:
+      context: ./ecommerce_backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: ecommerce-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8888/
+    depends_on:
+      - discovery-server
+      - config-server
+
+  auth-service:
+    build:
+      context: ./ecommerce_backend/auth-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8888/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+      config-server:
+        condition: service_started
+
+  user-service:
+    build:
+      context: ./ecommerce_backend/user-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-user-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce_users?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8888/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+      config-server:
+        condition: service_started
+
+  product-service:
+    build:
+      context: ./ecommerce_backend/product-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-product-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce_products?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8888/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+      config-server:
+        condition: service_started
+
+  inventory-service:
+    build:
+      context: ./ecommerce_backend/inventory-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-inventory-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce_inventory?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8888/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+      config-server:
+        condition: service_started
+
+  order-service:
+    build:
+      context: ./ecommerce_backend/order-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-order-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce_orders?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8888/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+      config-server:
+        condition: service_started
+
+  notification-service:
+    build:
+      context: ./ecommerce_backend/notification-service
+      dockerfile: Dockerfile
+    container_name: ecommerce-notification-service
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE-URL_DEFAULTZONE: http://admin:admin@discovery-server:8761/eureka/
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8888/
+    depends_on:
+      - discovery-server
+      - config-server
+
+volumes:
+  mysql-data:

@@ -1,0 +1,126 @@
+.pagination {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  align-items: center;
+  padding: var(--spacing-md) 0;
+
+  // ── Meta section ─────────────────────────────────────────────────────
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+  }
+
+  &__info {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+
+    strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+  }
+
+  &__size-selector {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  &__size-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  &__size-field {
+    width: 80px;
+
+    ::ng-deep .mat-mdc-form-field-infix {
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      min-height: auto !important;
+    }
+
+    ::ng-deep .mat-mdc-text-field-wrapper {
+      height: 36px;
+    }
+
+    ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      display: none;
+    }
+  }
+
+  // ── Controls section ─────────────────────────────────────────────────
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__btn {
+    min-width: 36px !important;
+    height: 36px;
+    border-radius: var(--border-radius-sm) !important;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: background var(--transition-fast), color var(--transition-fast);
+
+    &:hover:not(:disabled) {
+      background: var(--bg-hover) !important;
+      color: var(--primary);
+    }
+
+    &--active {
+      background: var(--primary) !important;
+      color: white !important;
+      font-weight: 700;
+
+      &:hover {
+        background: var(--primary-dark) !important;
+      }
+    }
+
+    &--nav {
+      width: 36px !important;
+    }
+
+    &:disabled {
+      color: var(--text-disabled) !important;
+      cursor: not-allowed;
+    }
+  }
+
+  &__ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: var(--text-disabled);
+    font-size: var(--font-size-lg);
+    line-height: 1;
+  }
+}
+
+// ── Responsive ──────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .pagination {
+    &__meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__size-selector {
+      align-self: flex-end;
+    }
+
+    &__controls {
+      flex-wrap: wrap;
+    }
+  }
+}

@@ -1,0 +1,78 @@
+<mat-card
+  class="product-card"
+  [class.product-card--compact]="compact"
+  matRipple
+  [routerLink]="['/products', product.id]"
+  role="article"
+  [attr.aria-label]="product.name + ', ' + formatPrice(product.price)"
+>
+
+  <!-- ── Image Section ──────────────────────────────────────────────── -->
+  <div class="product-card__image-wrapper">
+    <img
+      class="product-card__image"
+      [src]="product.imageUrl || 'assets/placeholder-product.png'"
+      [alt]="product.name"
+      loading="lazy"
+      (error)="onImageError($event)"
+    />
+
+    <!-- Out-of-stock overlay -->
+    @if (!isAvailable) {
+      <div class="product-card__overlay" aria-label="Out of stock">
+        <span class="product-card__out-of-stock">Out of Stock</span>
+      </div>
+    }
+
+    <!-- Wishlist button -->
+    <button
+      mat-icon-button
+      class="product-card__wishlist-btn"
+      (click)="onAddToWishlist($event)"
+      aria-label="Add to wishlist"
+    >
+      <mat-icon>favorite_border</mat-icon>
+    </button>
+  </div>
+
+  <!-- ── Card Content ───────────────────────────────────────────────── -->
+  <mat-card-content class="product-card__content">
+
+    <!-- Category badge -->
+    <span class="product-card__category">{{ product.categoryName }}</span>
+
+    <!-- Product name -->
+    <h3 class="product-card__name" [title]="product.name">{{ product.name }}</h3>
+
+    <!-- Rating -->
+    @if (!compact) {
+      <app-rating
+        [value]="mockRating"
+        [count]="mockReviewCount"
+        class="product-card__rating"
+      />
+    }
+
+    <!-- Price row -->
+    <div class="product-card__price-row">
+      <span class="product-card__price">{{ formatPrice(product.price) }}</span>
+    </div>
+
+  </mat-card-content>
+
+  <!-- ── Card Actions ───────────────────────────────────────────────── -->
+  <mat-card-actions class="product-card__actions">
+    <button
+      mat-raised-button
+      color="primary"
+      class="product-card__add-btn"
+      [disabled]="!isAvailable"
+      (click)="onAddToCart($event)"
+      [attr.aria-label]="'Add ' + product.name + ' to cart'"
+    >
+      <mat-icon>{{ isAvailable ? 'add_shopping_cart' : 'block' }}</mat-icon>
+      {{ isAvailable ? (compact ? 'Add' : 'Add to Cart') : 'Out of Stock' }}
+    </button>
+  </mat-card-actions>
+
+</mat-card>

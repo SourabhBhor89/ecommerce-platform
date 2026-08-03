@@ -1,0 +1,107 @@
+<div class="admin-categories">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Category Management</h1>
+      <p class="page-subtitle">Organize products into categories</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="openCreateModal()" class="add-btn">
+      <mat-icon>add</mat-icon>
+      Add Category
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton variant="table-row" [count]="5" />
+  } @else if (categories().length === 0) {
+    <app-empty-state
+      icon="category"
+      title="No categories found"
+      message="Create categories to help customers navigate your products."
+      actionLabel="Add Category"
+      (action)="openCreateModal()"
+    />
+  } @else {
+    <div class="table-container">
+      <table mat-table [dataSource]="categories()" class="admin-table">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let c">#{{ c.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let c"><strong>{{ c.name }}</strong></td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let c">{{ c.description || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="active">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="status-badge" [class.status-badge--active]="c.active">
+              {{ c.active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Created</th>
+          <td mat-cell *matCellDef="let c">{{ c.createdAt | date: 'shortDate' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let c">
+            <button mat-icon-button color="primary" (click)="openEditModal(c)" title="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteCategory(c)" title="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  }
+
+  <!-- Modal -->
+  @if (showModal()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <h2 class="modal-title">
+          {{ editingCategory() ? 'Edit Category' : 'Add Category' }}
+        </h2>
+
+        <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()" class="modal-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Category Name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g. Electronics" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="3"></textarea>
+          </mat-form-field>
+
+          <div class="modal-actions">
+            <button mat-button type="button" (click)="closeModal()">Cancel</button>
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              [disabled]="categoryForm.invalid || saving()"
+            >
+              {{ saving() ? 'Saving...' : 'Save Category' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>
